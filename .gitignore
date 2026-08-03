@@ -1,0 +1,23 @@
+# Flutter / Dart generated
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+pubspec.lock.bak
+
+# Local dev tools (NOT part of the app - never commit)
+android-sdk/
+jdk17/
+cmdtools.zip
+jdk.tar.gz
+*.tar.gz
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
