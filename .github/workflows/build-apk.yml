@@ -3,7 +3,11 @@ name: Build Flutter APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -30,10 +34,33 @@ jobs:
       - name: Build debug APK as fallback
         run: flutter build apk --debug
 
+      - name: Rename APKs for release
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/calculator-app-${GITHUB_REF_NAME}-release.apk"
+          cp build/app/outputs/flutter-apk/app-debug.apk "dist/calculator-app-${GITHUB_REF_NAME}-debug.apk"
+
       - name: Upload APKs as artifacts
         uses: actions/upload-artifact@v4
         with:
           name: calculator-app-apks
-          path: |
-            build/app/outputs/flutter-apk/*.apk
+          path: dist/*.apk
           if-no-files-found: error
+
+      # Publish a downloadable GitHub Release with the APKs attached, but only
+      # for version tags (e.g. v1.0.0). Pushes to main just build + upload the
+      # artifact as before.
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Calculator Suite ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/*.apk
+          body: |
+            Android APKs for the Calculator Suite.
+
+            - `*-release.apk` — release build (signed with the debug key unless a release keystore is configured via `android/key.properties`).
+            - `*-debug.apk` — debug build.
+
+            Download an APK below and install it on your Android device (you may need to allow installing from unknown sources).
