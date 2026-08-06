@@ -20,7 +20,8 @@ if (hasReleaseSigning) {
 
 android {
     namespace = "com.example.calculator_app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_secure_storage requires compiling against Android SDK 37+.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
