@@ -1,30 +1,69 @@
-// This is a basic Flutter widget test.
+// Widget tests for the calculator app.
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// These exercise the real CalculatorApp defined in lib/main.dart by tapping
+// on-screen keys and asserting the computed result shown in the display.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:calculator_app/main.dart';
 
+Future<void> _tap(WidgetTester tester, String label) async {
+  await tester.tap(find.widgetWithText(FilledButton, label));
+  await tester.pump();
+}
+
+// The calculator keypad uses fixed-height rows, so the default 800x600 test
+// surface overflows. Use a realistic portrait phone size instead.
+void _usePhoneSurface(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+}
+
+// The main display uses a distinctive 72px font, which lets us read it
+// unambiguously even when the same digits appear on keypad buttons.
+String _display(WidgetTester tester) {
+  final text = tester.widget<Text>(
+    find.byWidgetPredicate((w) => w is Text && w.style?.fontSize == 72),
+  );
+  return text.data ?? '';
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('addition computes 7 + 3 = 10', (WidgetTester tester) async {
+    _usePhoneSurface(tester);
+    await tester.pumpWidget(const CalculatorApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await _tap(tester, '7');
+    await _tap(tester, '+');
+    await _tap(tester, '3');
+    await _tap(tester, '=');
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(_display(tester), '10');
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('division computes 8 ÷ 2 = 4', (WidgetTester tester) async {
+    _usePhoneSurface(tester);
+    await tester.pumpWidget(const CalculatorApp());
+
+    await _tap(tester, '8');
+    await _tap(tester, '÷');
+    await _tap(tester, '2');
+    await _tap(tester, '=');
+
+    expect(_display(tester), '4');
+  });
+
+  testWidgets('multiplication computes 6 × 9 = 54', (WidgetTester tester) async {
+    _usePhoneSurface(tester);
+    await tester.pumpWidget(const CalculatorApp());
+
+    await _tap(tester, '6');
+    await _tap(tester, '×');
+    await _tap(tester, '9');
+    await _tap(tester, '=');
+
+    expect(_display(tester), '54');
   });
 }
